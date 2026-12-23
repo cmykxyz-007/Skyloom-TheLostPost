@@ -24,10 +24,11 @@ The game does not save. Closing or reloading the page starts over.
 
 [world/Skyloom.mcworld](world/Skyloom.mcworld) is a world for Minecraft: Bedrock Edition, made for version 1.21. It needs no add-ons.
 
-**It has not been opened in Minecraft itself yet.** [prismarine-chunk](https://github.com/PrismarineJS/prismarine-chunk), a separate open-source reader, finds every block, sign and command in the right place, and a simulation completes every puzzle and the ending. Try it yourself before giving it to someone.
+**It works in Mojang's own [Bedrock server](https://www.minecraft.net/en-us/download/server/bedrock), version 26.71.** A test player finished the whole story there on foot, and every block, sign and command worked. It has not been tried on a phone or console yet, so try it yourself before giving it to someone.
 
 - **On a Windows PC:** choose **Play**, then **Import world**. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/40362687157517-Importa-un-mundo-de-Minecraft-Bedrock-en-una-PC-con-Windows)
-- **On a console:** Minecraft moves worlds between devices through Realms, its subscription service. Upload the world from the PC, then choose **Download World** on the console. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/4409165790605)
+- **On an iPhone, iPad or Android device:** open the file and choose Minecraft. [Microsoft's steps](https://learn.microsoft.com/en-us/minecraft/creator/documents/gettingstarted)
+- **On a console:** Minecraft moves worlds between devices through Realms, its subscription service. Upload the world from the PC, phone or tablet, then choose **Download World** on the console. Use the same Microsoft account on both. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/4409165790605)
 
 The puzzles run on command blocks, so the world has commands switched on.
 
