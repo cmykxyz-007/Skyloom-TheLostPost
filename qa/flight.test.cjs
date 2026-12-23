@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const create=require('../src/flight.js');const data=require('./board.cjs');
+const g=create(data);let trail=[];
+const run=(x,z,n,fly=false)=>{for(let k=0;k<n;k++){g.tick(x,z,k===0&&fly);trail.push(g.state().last)}};
+assert.equal(g.state().mode,'cover');g.accept();assert.equal(g.state().mode,'play');
+run(0,1,70);assert.equal(g.state().last,'Send');assert.equal(g.state().bridge,false);assert.equal(g.state().lamps,0);
+run(0,-1,70);run(-1,0,180);assert.equal(g.state().last,'Wings');assert.ok(g.state().wings>0);
+run(-1,0,145,true);assert.equal(g.state().last,'Pip');assert.equal(g.state().lamps,1);assert.equal(g.state().lower,false);
+run(-1,0,212);assert.equal(g.state().lower,true);assert.equal(g.state().lamps,1);assert.equal(g.state().wings,0);
+run(0,-1,41);assert.equal(g.state().last,'Nib');assert.equal(g.state().pins,1);assert.equal(g.state().lamps,1);assert.equal(g.state().lower,false);
+const before=g.state();g.pause();run(1,0,120);assert.equal(g.state().x,before.x);assert.equal(g.state().mode,'pause');g.accept();assert.equal(g.state().mode,'play');g.restart();assert.equal(g.state().mode,'cover');assert.equal(g.state().lamps,0);assert.equal(g.state().pins,0);console.log('PASS: intro, incomplete gate, wing jump, Pip, intentional miss, Nib, retained light, pause and reset.');

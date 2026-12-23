@@ -1,0 +1,6 @@
+amulet-core==1.9.54
+amulet-nbt==2.1.8
+amulet-leveldb==1.0.7
+pymctranslate==1.2.54
+numpy==1.26.4
+Pillow==12.3.0

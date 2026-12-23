@@ -1,0 +1,6 @@
+# Screenshots written by the browser checks
+evidence/
+.venv/
+node_modules/
+__pycache__/
+.DS_Store
