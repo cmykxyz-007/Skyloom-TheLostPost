@@ -13,10 +13,14 @@ It is a small, gentle adventure about floating, exploring and building. There is
 
 ## Play in a browser
 
+**[Play it now](https://cmykxyz-007.github.io/Skyloom-TheLostPost/)**, on a computer or a phone.
+
+To keep a copy that works without internet:
+
 1. Open [Skyloom.html](Skyloom.html) and choose **Download raw file**.
 2. Double-click the downloaded file. It opens in your web browser.
 
-Move with the arrow keys, hop with Space, pause with Esc. It needs no internet, account or installation. A laptop or desktop works best; a phone may only preview the file.
+Move with the arrow keys, hop with Space, pause with Esc. On a phone, use the buttons on the screen. There is no account and nothing to install. A phone may only preview the downloaded file, so use the link there.
 
 The game does not save. Closing or reloading the page starts over.
 

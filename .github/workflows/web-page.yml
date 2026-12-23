@@ -1,0 +1,50 @@
+# Publishes this project as a web page every time main changes.
+name: Web page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Add a title and picture for shared links
+        run: |
+          python3 - <<'PY'
+          import shutil
+          from pathlib import Path
+
+          site = Path("_site")
+          site.mkdir()
+          shutil.copyfile("art/cover.png", site / "preview.png")
+          tags = """<meta property="og:type" content="website">
+          <meta property="og:title" content="Skyloom: The Lost Post">
+          <meta property="og:description" content="A small, gentle adventure about floating, exploring and building. No fighting, no timer and no way to lose.">
+          <meta property="og:url" content="https://cmykxyz-007.github.io/Skyloom-TheLostPost/">
+          <meta property="og:image" content="https://cmykxyz-007.github.io/Skyloom-TheLostPost/preview.png">
+          <meta name="twitter:card" content="summary_large_image">
+          """
+          page = Path("Skyloom.html").read_bytes()
+          spot = page.index(b"<title>")
+          (site / "index.html").write_bytes(page[:spot] + tags.encode() + page[spot:])
+          PY
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
