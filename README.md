@@ -24,7 +24,7 @@ The game does not save. Closing or reloading the page starts over.
 
 [world/Skyloom.mcworld](world/Skyloom.mcworld) is a world for Minecraft: Bedrock Edition, made for version 1.21. It needs no add-ons.
 
-**It has not been opened in Minecraft itself yet.** [Amulet](https://www.amuletmc.com/), a separate world editor, reads every block back correctly, and a simulation completes every puzzle and the ending. Try it yourself before giving it to someone.
+**It has not been opened in Minecraft itself yet.** [prismarine-chunk](https://github.com/PrismarineJS/prismarine-chunk), a separate open-source reader, finds every block, sign and command in the right place, and a simulation completes every puzzle and the ending. Try it yourself before giving it to someone.
 
 - **On a Windows PC:** choose **Play**, then **Import world**. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/40362687157517-Importa-un-mundo-de-Minecraft-Bedrock-en-una-PC-con-Windows)
 - **On a console:** Minecraft moves worlds between devices through Realms, its subscription service. Upload the world from the PC, then choose **Download World** on the console. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/4409165790605)
@@ -54,10 +54,18 @@ python3.11 -m venv .venv
 .venv/bin/python -m unittest discover -s qa -t .
 ```
 
-The checks also cover a named copy and the cover art, which use fonts that come with macOS. `node --test qa/*.test.cjs` checks the browser game's rules. `node qa/play.cjs` plays it from start to finish and needs [Playwright](https://playwright.dev).
+The checks also cover a named copy and the cover art, which use fonts that come with macOS. One check is skipped until you add the second world reader, with Node.js and `npm install --no-save prismarine-chunk prismarine-registry prismarine-nbt`.
+
+`node --test qa/*.test.cjs` checks the browser game's rules. `node qa/play.cjs` plays it from start to finish and needs [Playwright](https://playwright.dev).
 
 ## Notes
 
 The story, map, artwork and sounds are original. The Minecraft world uses only blocks that come with the game.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+## License
+
+Everything in this repository, including the map, artwork and sounds, is under the [MIT License](LICENSE). You can use it, change it and share it, as long as you keep the license notice with it.
+
+Building the Minecraft world uses Amulet's Python libraries, which are not included here and have their own license. The versions in `requirements.txt` are free for non-commercial use. You do not need them to play or share the game.
