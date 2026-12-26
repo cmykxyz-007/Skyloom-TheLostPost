@@ -1,76 +1,47 @@
 # Skyloom: The Lost Post
 
-![Cover art: a winged courier in a red scarf carries a letter over floating islands](art/cover.png)
+[Play in your browser](https://cmykxyz-007.github.io/Skyloom-TheLostPost/) · [Download the offline game and extra island](https://raw.githubusercontent.com/cmykxyz-007/Skyloom-TheLostPost/main/downloads/Skyloom.zip)
 
-Three mail moths have fallen asleep, and one last letter is still waiting. Float across the clouds, find your way through a honey maze, weave a bridge out of ribbon, and see who the letter is for.
+![A mail moth flying between paper islands at dawn](art/cover.png)
 
-It is a small, gentle adventure about floating, exploring and building. There is no fighting, no timer and no way to lose: miss a jump and you land somewhere worth exploring. The same map makes two versions, a browser game and a Minecraft world.
+The wind has torn a letter into three pieces. You’re the moth who can put it back together. Float across the islands, sew a step out of thin air and bring the letter to Nib. If you miss a jump, explore the cloud paths underneath. There’s a pin down there.
 
-| | |
-| --- | --- |
-| ![Floating across a gap toward Pip, a sleeping moth](docs/leap.jpg) | ![Following a golden trail through the hedges](docs/maze.jpg) |
-| ![Crossing the finished ribbon bridge](docs/ribbon.jpg) | ![Coloring tiles in the workshop at the end](docs/workshop.jpg) |
+This is a free, independent browser game. No account, installation, Minecraft, timer or lives. There are 16 story deliveries, a bonus flight, 28 puzzles, 34 pins and three companions. You can revisit replies in your stamp book.
 
-## Play in a browser
+## First flight
 
-**[Play it now](https://cmykxyz-007.github.io/Skyloom-TheLostPost/)**, on a computer or a phone.
+- **Computer:** extract the ZIP, then open `Skyloom.html` in a browser. Pick **Start the delivery**. Use the arrows to move. At the gold stripe, hold Space and move right until you land. Release Space before the next jump. Esc pauses.
+- **Wide gap:** tap X to plan a step before you jump, or press X in the air to make one now. When you stop on the ribbon, release Space and hold it again. Look under **How to fly** for a demonstration.
+- **Phone or tablet:** use the play link, not a file preview. Hold an arrow and Hop together. Use Stitch for X. Try **Settings → Breeze wings** for an easier flight or **Still skies** to reduce motion.
+- **Standard gamepad:** stick or D-pad to move, A to hop, X to stitch, Menu to pause. A selects and B goes back. Button labels and browser support vary. Remap in **Settings → Controls**.
 
-To keep a copy that works without internet:
+## Send an island, not a save
 
-1. Open [Skyloom.html](Skyloom.html) and choose **Download raw file**.
-2. Double-click the downloaded file. It opens in your web browser.
+Choose **My islands → Swap → Open island** and select `Heartlight.json` from the unzipped folder. Choose **Fly here**. Visiting does not replace your island. Design your own course with three envelopes. Choose **Swap → Save island**, then share that file yourself. **Save picture** makes a postcard instead.
 
-Move with the arrow keys, hop with Space, pause with Esc. On a phone, use the buttons on the screen. There is no account and nothing to install. A phone may only preview the downloaded file, so use the link there.
+The game makes no network calls during play. Saves normally stay in this browser. Keep local files in place. On the title screen, use **Settings → Saves → Save to file** before clearing data or changing devices. Select **Load a file** to restore. If autosave is off, export again before closing. Gold and Blue are separate mailbags. No cloud sync.
 
-The game does not save. Closing or reloading the page starts over.
+Received an addressed edition? Open it directly on a computer. On mobile, unzip it in Files, open the play link, then **Settings → Open a gift → Choose Skyloom.html**. Pick the addressed file and confirm **Open my gift**. The game reads the address locally, not the code. The name lasts until reload; it is not added to the link or saved in the browser. Do not share addressed files publicly.
 
-## Play in Minecraft
+## Build and check
 
-[world/Skyloom.mcworld](world/Skyloom.mcworld) is a world for Minecraft: Bedrock Edition, made for version 1.21. It needs no add-ons.
+Node.js 22, no build dependencies. The standalone game uses Canvas, browser controls and original Web Audio. `src/routes.js` describes the islands, `src/flight.js` moves the courier, `src/letters.js` contains the puzzles and `src/loom.js` handles island designs. `qa/` contains the tests. No personal builds, play histories or developer profiles are included.
 
-**It works in Mojang's own [Bedrock server](https://www.minecraft.net/en-us/download/server/bedrock), version 26.71.** A test player finished the whole story there on foot, and every block, sign and command worked. It has not been tried on a phone or console yet, so try it yourself before giving it to someone.
-
-- **On a Windows PC:** choose **Play**, then **Import world**. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/40362687157517-Importa-un-mundo-de-Minecraft-Bedrock-en-una-PC-con-Windows)
-- **On an iPhone, iPad or Android device:** open the file and choose Minecraft. [Microsoft's steps](https://learn.microsoft.com/en-us/minecraft/creator/documents/gettingstarted)
-- **On a console:** Minecraft moves worlds between devices through Realms, its subscription service. Upload the world from the PC, phone or tablet, then choose **Download World** on the console. Use the same Microsoft account on both. [Minecraft's steps](https://help.minecraft.net/hc/en-us/articles/4409165790605)
-
-The puzzles run on command blocks, so the world has commands switched on.
-
-[Pictures of the Minecraft map](docs/minecraft-map.jpg) are drawn from the world file, not taken in the game. They show the ending.
-
-## Address it to someone
-
-The letter here is written to "You". To make a copy for someone, set up Python as shown below, then run:
-
-```
-.venv/bin/python build.py --for Robin --out ~/Desktop/Robin
+```sh
+unset SKYLOOM_FOR
+node build.cjs
+cmp dist/Skyloom.html Skyloom.html
+node --test qa/*.test.cjs
 ```
 
-Use a first name of 1 to 8 letters, A to Z. It goes on the cover, the title and the letter. A name of up to three letters also appears in the sky; with a longer one, the sky says YOU. The copy has to go outside this folder, so a real name is never committed by accident.
+Optional browser verification uses Playwright 1.58.2 with its Chromium headless shell. Install it separately, set `SKYLOOM_PLAYWRIGHT` to the absolute path of its `playwright` package if not on the module path, then run `node qa/ui.cjs`, `node qa/tour.cjs`, `node qa/input.cjs` and `node qa/workshop.cjs`. Set `GAME` to test a different built file and `QA_OUT` to keep results separate. The tour uses stepped time; it is not a hardware benchmark.
 
-## Change it
+To make a private copy, run `SKYLOOM_FOR=Robin node build.cjs --out ../addressed` with a new output folder outside the checkout. Use 1–12 letters A–Z. The file contains that name in plain text.
 
-The Minecraft map, its signs and its puzzles are in `src/isles.py`. The browser game is compiled from the finished world file, so both versions stay in step. It was built and tested on a Mac with Python 3.11.
+## Earlier editions
 
-```
-python3.11 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python build.py
-.venv/bin/python -m unittest discover -s qa -t .
-```
-
-The checks also cover a named copy and the cover art, which use fonts that come with macOS. One check is skipped until you add the second world reader, with Node.js and `npm install --no-save prismarine-chunk prismarine-registry prismarine-nbt`.
-
-`node --test qa/*.test.cjs` checks the browser game's rules. `node qa/play.cjs` plays it from start to finish and needs [Playwright](https://playwright.dev).
-
-## Notes
-
-The story, map, artwork and sounds are original. The Minecraft world uses only blocks that come with the game.
-
-Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+[Skyloom Classic](classic/README.md) preserves the earlier short browser game and the separate [optional Bedrock world](world/Skyloom.mcworld). Only the world requires Minecraft. Neither the downloads above nor the web game are native console apps.
 
 ## License
 
-Everything in this repository, including the map, artwork and sounds, is under the [MIT License](LICENSE). You can use it, change it and share it, as long as you keep the license notice with it.
-
-Building the Minecraft world uses Amulet's Python libraries, which are not included here and have their own license. The versions in `requirements.txt` are free for non-commercial use. You do not need them to play or share the game.
+[MIT](LICENSE) covers the original code, art, sounds, writing and maps. Credit: Skyloom: The Lost Post © 2026 cmykxyz-007. Keep the license notice when redistributing; the standalone file already includes it. Third-party software and trademarks remain with their owners.

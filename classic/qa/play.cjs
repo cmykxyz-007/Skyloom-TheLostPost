@@ -1,7 +1,7 @@
 /* A playthrough of the exact offline file. Genuine key, touch and standard-gamepad input,
    never writes progress. Frame times are synthetic so every run is the same. */
 const {assert,path,root,source,hash,launch,fresh,snap}=require('./browser.cjs');
-const stamp=hash(process.env.CANDIDATE||path.join(root,'world','Skyloom.mcworld')),finalName=process.env.SKYLOOM_FOR||'You';
+const stamp=hash(process.env.CANDIDATE||path.join(root,'..','world','Skyloom.mcworld')),finalName=process.env.SKYLOOM_FOR||'You';
 const newGame=async(browser,w,h,other={})=>{const t=await fresh(browser,w,h,true,other);const p=t.p;await t.open();const state=()=>p.evaluate(()=>{const v={...document.body.dataset,hint:document.getElementById('hint').textContent,status:document.getElementById('pop').textContent};for(const k of ['x','z','lamps','pins','warp','stitches']){if(!/^-?\d+$/.test(v[k]))throw Error('missing integer '+k);v[k]=Number(v[k])}return v});assert.equal((await state()).world,stamp);const frames=n=>p.evaluate(n=>advance(n),n);
  async function walk(key,n,action=false){await p.keyboard.down(key);if(action)await p.keyboard.press('Space');await frames(n);await p.keyboard.up(key);await frames(1)}
  async function go(axis,to){let st=await state();let here=Number(st[axis]);if(here!==to)await walk(axis==='x'?(here<to?'ArrowRight':'ArrowLeft'):(here<to?'ArrowDown':'ArrowUp'),Math.abs(here-to)*10);const next=await state();if(next.warp===st.warp&&next.mode==='play')assert.equal(Number(next[axis]),to,'missed '+axis+to+': '+JSON.stringify(next))}

@@ -11,7 +11,7 @@ class Build(unittest.TestCase):
  def test_shipped_files_match_the_source(self):
   with tempfile.TemporaryDirectory(prefix='Skyloom again ') as td:
    r=run('--for','You','--out',td);self.assertEqual(r.returncode,0,r.stderr);t=Path(td)
-   for made,shipped in (('Skyloom.html','Skyloom.html'),('Skyloom.mcworld','world/Skyloom.mcworld'),('Skyloom.receipt.json','world/Skyloom.receipt.json')):
+   for made,shipped in (('Skyloom.html','Skyloom.html'),('Skyloom.mcworld','../world/Skyloom.mcworld'),('Skyloom.receipt.json','../world/Skyloom.receipt.json')):
     self.assertEqual((t/made).read_bytes(),(ROOT/shipped).read_bytes(),shipped+' is out of date. Run build.py.')
  def test_a_personal_copy(self):
   with tempfile.TemporaryDirectory(prefix='For someone ') as td:
@@ -23,7 +23,7 @@ class Build(unittest.TestCase):
    self.assertNotIn('Robin',(out/'Skyloom.receipt.json').read_text())
  def test_personal_copies_cannot_land_in_the_project(self):
   before=sorted(p for p in ROOT.rglob('*') if '.git' not in p.parts and '__pycache__' not in p.parts)
-  for out in (ROOT,ROOT/'world',ROOT/'mine'):
+  for out in (ROOT,ROOT.parent,ROOT.parent/'world',ROOT/'mine'):
    r=run('--for','Robin','--out',out);self.assertNotEqual(r.returncode,0);self.assertIn('outside this project',r.stderr)
   for args in (('--for','Robin'),('--out',tempfile.gettempdir()),('--for','R2 D2','--out',tempfile.gettempdir())):
    r=run(*args);self.assertNotEqual(r.returncode,0,args);self.assertNotIn('Traceback',r.stderr)

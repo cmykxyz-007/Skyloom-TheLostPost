@@ -1,56 +1,125 @@
-/* Skyloom's storybook view. Distinct physics, same on-disk puzzles. Only typed data; no eval. */
-function expedition(board){
- const X=a=>Math.sign(a)*Math.floor(Math.abs(a)+.5000001), key=(x,z)=>x+','+z;
- const spots=[{},{}]; for(const [name,spot] of Object.entries(board.spots)){const [x,h,z]=spot.p;spots[+(h<80)][key(x,z)]=name}
- const tones=['#f8c74e','#ff8393','#54cbd3','#a380e1','#fff3d6'];let s,marks=new Map(),signals=[];
- function reset(){s={mode:'cover',x:0,z:0,lower:false,age:0,wings:0,air:0,span:0,grace:0,warp:0,land:0,last:'',standing:'',lamps:0,pins:0,bridge:false,opened:false,kit:false,paint:{},posts:[false,false,false],seals:[false,false,false],ribbon:['','',''],note:'',left:0,look:1};marks.clear();signals=[]}
- function state(){return s}
- function tile(x,z){const t=board.tiles[key(x,z)],q=marks.get([x,80,z]+'');return q?[80,q,'walk']:t}
- function read(x,h,z){const k=[x,h,z]+'';if(marks.has(k))return marks.get(k);const d=board.tiles[key(x,z)];return (d&&d[0]===h?d[1]:board.memory[k])||'air'}
- function notify(msg,len=136){s.note=msg;s.left=len}
- function emit(id,p=1){signals.push([id,p]);if(signals.length>32)signals.shift()}
- function warp(x,z){s.x=x;s.z=z;s.warp++;s.air=0;s.wings=0;s.lower=false;s.standing=''}
- function rect(a,fn){for(let x=a[0];x<=a[3];x++)for(let h=a[1];h<=a[4];h++)for(let z=a[2];z<=a[5];z++)fn(x,h,z)}
- function press(n){s.last=n;
-  for(const [conditions,op,a] of board.spots[n].ops){
-   if(!conditions.every(([test,x,y,z,k])=>(read(x,y,z)===k)===(test==='if')))continue;
-   switch(op){
-    case 'effect':if(a[0]==='jump_boost')s.wings=a[1]*60;break;
-    case 'playsound':emit(a[0],a[1]);break;
-    case 'setblock':marks.set(a.slice(0,3).join(','),a[3]);break;
-    case 'title':if(a[0]!=='subtitle')notify(a[1]);break;
-    case 'tp':warp(a[0],a[2]);break;
-    case 'give':s.kit=true;break;
-    case 'clone':rect(a,(x,h,z)=>{const old=read(x,h,z);if(old!=='air')marks.set([x-a[0]+a[6],h-a[1]+a[7],z-a[2]+a[8]].join(','),old)});break;
-    case 'fill':rect(a,(x,h,z)=>{if(a.length===7||read(x,h,z)===a[8])marks.set([x,h,z].join(','),a[6])});break;
-   }
-  }
-  s.posts=board.windows.map(w=>read(...w)==='sea_lantern');s.lamps=s.posts.filter(Boolean).length;
-  s.seals=[4,0,-4].map(x=>read(x,87,9)==='gold_block');s.pins=s.seals.filter(Boolean).length;
-  s.ribbon=[16,24,32].map(x=>({cyan_concrete:'Sea',pink_concrete:'Rose'})[read(x,80,0)]||'');s.bridge=read(0,80,15)!=='air';
-  if(n==='Open'){s.opened=true;s.bonus=read(0,94,42)==='pink_concrete';s.mode='letter';s.left=0}if(n==='Home')notify('Home again. Your patterns are still here.');if(n==='Studio')notify('A box of thread! Paint the gray squares with Space.',155);
- }
- function stitch(x,z){if(!s.kit||s.lower||s.mode!=='play'||!s.opened||tile(x,z)?.[1]!=='smooth_stone')return false;
-  const k=key(x,z),i=((s.paint[k]??-1)+1);if(i===tones.length)delete s.paint[k];else s.paint[k]=i;
-  s.left=0;emit('stitch',1+i*.15);return true
- }
- function tick(dx=0,dz=0,action=false){if(s.mode!=='play')return;s.age++;if(s.wings>0)s.wings--;if(s.left>0)s.left--;if(s.land>0)s.land--;
-  if(action&&!s.air&&stitch(X(s.x),X(s.z)))return;
-  if(action&&!s.air){s.span=s.wings>0&&!s.lower?74:22;s.air=s.span;emit('hop',s.span>22?1.45:1)}
-  const len=Math.max(1,Math.hypot(dx,dz));dx=dx*.1/len;dz=dz*.1/len;if(dx)s.look=Math.sign(dx);
-  function move(x,z){if(Math.max(Math.abs(x),Math.abs(z))>=62)return;const f=tile(X(x),X(z));if(!s.lower&&f&&f[2]!=='walk')return;s.x=x;s.z=z}
-  if(dx)move(s.x+dx,s.z);if(dz)move(s.x,s.z+dz);
-  const landing=s.air===1;
-  if(s.air>0){s.air--;if(s.air>0)return}
-  const x=X(s.x),z=X(s.z);if(!s.lower&&!tile(x,z)){
-   if(!landing&&s.wings>0&&s.grace++<5)return;
-   s.lower=true;s.land=20;s.wings=0;s.standing='';s.grace=0;notify('A soft landing! Find an arrow or a secret.',114);emit('land');return
-  }
-  s.grace=0;
-  const n=spots[+s.lower][key(x,z)]||'';if(n!==s.standing){s.standing=n;if(n)press(n)}
- }
- function accept(){if(s.mode==='cover'){s.mode='play';emit('start');return}if(s.mode==='pause'){s.mode='play';return}if(s.mode==='letter'){s.mode='play';notify('The letter is yours. Find the kit on the right.',120);return}}
- function pause(){if(s.mode==='play')s.mode='pause'}
- reset();return {tick,state,tile,read,spots,tones,accept,pause,restart:reset,drain(){return signals.splice(0)},round:X}
+// x is the courier centre, y the soles of her boots. 60 updates per second.
+const clamp = (v,l,h) => Math.max(l,Math.min(h,v));
+const speed = 3.9;
+const capacity=s=>s.buddy===2?2:1;
+function partner(s,id){
+  const used=capacity(s)-s.spool;s.buddy=id;
+  s.spool=Math.max(0,capacity(s)-used);
 }
-if(typeof module!=='undefined')module.exports=expedition;
+function start(level, record, easy=false,buddy=0){
+  const s={level,buddy,t:0,x:0,y:0,vx:0,vy:0,face:1,easy,low:false,ground:null,
+    mail:record?.mail||0,pins:record?.pins||0,atPost:false,need:false,
+    safe:0,band:record?.band||0,inDraft:false,thread:null,spool:1,grace:0,queue:0,events:[],landed:0};
+  return home(s,level.pads[record?.safe]?record.safe:0);
+}
+function emit(s,type,detail){s.events.push({type,detail,x:s.x,y:s.y,t:s.t});if(s.events.length>64)s.events.shift()}
+function left(s,p,t=s.t){return p.kind==='ferry'?p.x+40*Math.sin(t*Math.PI/120):p.x}
+function bridge(s){
+  if(!s.band)return;
+  const pads=s.level.pads,i=pads.findIndex(p=>p.kind==='loom');
+  if(i<0||!pads[i+1])return;
+  const p=pads[i],x=p.x+p.w;
+  return {x,w:pads[i+1].x-x,y:p.y,kind:'bridge'};
+}
+function home(s,i=s.safe){
+  const pad=s.level.pads[i];
+  Object.assign(s,{x:left(s,pad)+Math.min(92,pad.w/2),y:pad.y,face:1,ground:pad,
+    low:false,inDraft:false,catchDir:0,armed:false,vx:0,vy:0,need:false,atPost:false,thread:null,spool:capacity(s),safe:i,grace:0,queue:0,landed:s.t});
+  return s;
+}
+function steer(s,a){
+  let dx=clamp(a.dx||0,-1,1);
+  // A stick held across a catch must not walk its owner off a brand new step.
+  if(!s.ground||s.ground!==s.thread||dx!==s.catchDir)s.catchDir=0;
+  if(s.catchDir)dx=0;
+  if(dx)s.face=Math.sign(dx);
+  const accel=(dx*s.vx<0 || !dx) ? 1.65 : .85;
+  s.vx+=clamp(dx*speed-s.vx,-accel,accel);
+  s.x=clamp(s.x+s.vx,18,s.level.end-18);
+}
+function seam(s){
+  const p=s.level.pads[s.safe],q=s.level.pads[s.safe+1];
+  return q&&q.gap>=300&&p.kind==='sod'?p.x+p.w+q.gap*.48:null;
+}
+function motion(s,a={}){
+  s.t++;
+  if(s.low){
+    if(a.hop){home(s);emit(s,'return');return}
+    steer(s,a);return;
+  }
+  if(s.ground?.kind==='ferry')s.x+=left(s,s.ground)-left(s,s.ground,s.t-1);
+  if(a.sew&&s.ground?.kind==='loom'){
+    s.band=s.band===1?2:1;emit(s,'woven',s.band);
+  }
+  const target=seam(s);
+  if(a.sew&&target!==null&&s.spool&&s.ground===s.level.pads[s.safe]){
+    s.armed=!s.armed;emit(s,s.armed?'armed':'manual');
+  }
+  if((a.sew||(s.armed&&target!==null&&s.x>=target)) && !s.ground && (s.spool || s.easy)){
+    s.armed=false;
+    s.thread={kind:'stitch',x:s.x-61,y:Math.min(s.y,457),w:122,birth:s.t};
+    s.catchDir=a.dx||0;s.ground=s.thread;s.spool=s.easy?capacity(s):s.spool-1;s.vy=s.vx=0;s.y=s.thread.y;
+    s.queue=0;s.landed=s.t;emit(s,'stitch');
+  }
+  if(a.hop)s.queue=9;
+  if(s.queue && (s.ground||s.grace>0)){
+    const boost=(s.ground||s.level.pads[s.safe])?.kind==='spring';
+    s.vy=boost?-14.6:-10.1;s.ground=null;s.queue=s.grace=0;emit(s,boost?'spring':'hop');
+  }
+  steer(s,a);
+  const y0=s.y, old=s.ground;
+  s.vy=Math.min((a.hold?2.35:10),s.vy+(a.hold?.43:.59));
+  if(s.easy&&a.hold&&!old) s.vy=Math.min(-2.2,s.vy);
+  const draft=!!(a.hold&&!old&&s.level.fans.some(v=>s.x>v.from&&s.x<v.to));
+  if(draft){if(!s.inDraft)emit(s,'wind');s.vy=Math.min(-3.65,s.vy)}
+  s.inDraft=draft;
+  s.y+=s.vy;
+  if(s.y<86){s.y=86;s.vy=Math.max(0,s.vy)}
+  s.ground=null;
+  if(s.vy>=0){
+    const band=bridge(s);
+    for(const p of [s.thread,band,...s.level.pads]){
+      if(!p)continue;
+      const x=left(s,p);
+      if(y0<=p.y+.001 && s.y>=p.y && s.x>=x-6 && s.x<=x+p.w+6){
+        s.y=p.y;s.vy=0;s.ground=p;
+      }
+    }
+  }
+  if(s.ground){
+    s.grace=8;
+    if(s.ground!==old && !(old?.kind==='bridge'&&s.ground.kind==='bridge')){s.landed=s.t;emit(s,'land')}
+    if(s.ground!==s.thread&&s.ground.kind!=='bridge'){if(s.ground!==s.level.pads[s.safe])s.armed=false;s.safe=s.level.pads.indexOf(s.ground);s.spool=capacity(s)}
+  }else if(s.grace>0)s.grace--;
+  if(s.queue>0)s.queue--;
+  if(s.y>514){s.low=true;s.vx=s.vy=0;s.y=386;s.grace=s.queue=0;emit(s,'cloud')}
+}
+function record(s){return {mail:s.mail,pins:s.pins,safe:s.safe,band:s.band}}
+function taken(s,o){return Boolean((o.type==='scrap'?s.mail:s.pins)&o.bit)}
+function step(s,a={}){
+  if(s.atPost)return;
+  motion(s,a);
+  for(const item of s.level.items){
+    if(Boolean(item.low)!==s.low||taken(s,item))continue;
+    const dx=item.x-s.x,dy=item.y-s.y+32,assist=(item.type==='scrap'&&s.buddy===1)||(item.type==='pin'&&s.buddy===3);
+    if(Math.abs(dx)>43||Math.abs(dy)>49){
+      if(!assist||Math.hypot(dx,dy)>154)continue;
+      emit(s,'fetch',{x:item.x,y:item.y});
+    }
+    if(item.type==='scrap')s.mail|=item.bit;
+    else s.pins|=item.bit;
+    emit(s,item.type,item.bit);
+  }
+  const doorstep=s.level.custom?s.level.pads[0]:s.level.pads.at(-1);
+  const near= !s.low && s.ground===doorstep && s.x>=s.level.door-38;
+  if(near&&!s.need){
+    if(s.mail===7){s.atPost=true;emit(s,'post')}
+    else{s.need=true;emit(s,'missing')}
+  }else if(!near)s.need=false;
+}
+function findMail(s){
+  const o=s.level.items.find(it=>it.type==='scrap'&&!taken(s,it));
+  if(!o)return false;
+  home(s,o.idx);s.x=o.x;if(s.level.custom){s.y=o.y+24;s.ground=null}emit(s,'return');return true;
+}
+module.exports={start,step,home,speed,record,taken,findMail,left,bridge,seam,capacity,partner};

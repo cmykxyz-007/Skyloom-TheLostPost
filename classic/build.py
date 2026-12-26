@@ -17,7 +17,7 @@ def main():
  a=p.parse_args()
  if (a.name is None)!=(a.out is None):p.error('use --for and --out together')
  out=a.out and a.out.expanduser().resolve()
- if out and (out==ROOT or ROOT in out.parents):p.error('choose a folder outside this project, so a personal copy is never committed by accident')
+ if out and (out==ROOT.parent or ROOT.parent in out.parents):p.error('choose a folder outside this project, so a personal copy is never committed by accident')
  os.environ['SKYLOOM_FOR']='You' if a.name is None else a.name
  import isles
  try:isles.recipient()
@@ -31,7 +31,7 @@ def main():
   world=export_world.build(isles.make(),t/'Skyloom.mcworld',art/'shelf.jpeg')
   # Read the finished file back and compare it with the map before anything is replaced.
   book.wrap(book.project(proof.read_save(world)),t/'Skyloom.html',art)
-  goes=out or ROOT;shelf=out or ROOT/'world'
+  goes=out or ROOT;shelf=out or ROOT.parent/'world'
   for d in (goes,shelf):d.mkdir(parents=True,exist_ok=True)
   if a.art and not out:
    (ROOT/'art').mkdir(exist_ok=True)

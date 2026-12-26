@@ -4,3 +4,5 @@ evidence/
 node_modules/
 __pycache__/
 .DS_Store
+dist/
+_site/

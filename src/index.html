@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="description" content="A little mail moth can stitch a road through the sky. An original, unhurried adventure for one, with islands to build and play together.">
+<meta name="theme-color" content="#33366b"><meta name="skyloom:independent" content="2">
+<meta name="skyloom:addressee" content="@FOR@">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@JS_HASH@'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Skyloom · The Lost Post</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,@ICON@">
+<style>@STYLE@</style></head><body data-scene="boot">
+<noscript>Skyloom needs JavaScript. Open the game in a browser with JavaScript on.</noscript>
+<canvas id="world" aria-label="A winged courier on floating islands. Move right to collect torn mail. Hold Hop to float, and Stitch in midair to make a step."></canvas>
+<main id="cover" hidden>
+  <div class="address"><i>✦</i><span id="address"></span><i>✦</i></div>
+  <h1 aria-label="Skyloom"><svg viewBox="-18 -24 442 162" role="img" aria-label="Skyloom" class="logo">
+    <defs><path id="logotype" d="M65 25 C55 1 9 3 8 29 S67 43 64 71 S16 99 5 77 M94 6V90 M130 40L94 65 M105 59L134 90 M156 41 Q158 89 180 86 Q199 85 204 41 Q204 129 165 115 M235 4V80Q235 91 242 90 M308 64C308 29 262 31 262 64C262 99 308 100 308 64 M373 64C373 29 327 31 327 64C327 99 373 100 373 64 M395 42V90 M395 63C395 33 428 33 428 56V90 M428 63C428 31 461 35 461 55V90"/></defs>
+    <g transform="scale(.87 1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#logotype" transform="translate(0 7)" stroke="#292347" stroke-width="34"/>
+      <use href="#logotype" stroke="#292347" stroke-width="34"/>
+      <use href="#logotype" stroke="#fff5d6" stroke-width="20"/>
+    </g></svg></h1>
+  <div class="banner"><span>✦</span> THE LOST POST <span>✦</span></div>
+  <div id="launch"><button class="primary" id="start" data-act="start">Start the delivery <span>▶</span></button><div class="line" id="shelf"></div></div>
+</main>
+<section id="hud" hidden aria-label="Your route">
+  <div id="progress"><div id="place"></div><div id="tally"></div></div>
+  <button id="pause" class="circle" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <output id="notice" aria-live="polite"></output><div id="lesson"></div>
+  <div id="bar"><span id="keytext"></span></div>
+  <div id="touch"><div class="pair"><button data-press="left" aria-label="Move left">◀</button><button data-press="right" aria-label="Move right">▶</button></div>
+   <div class="pair tools"><button data-press="sew" id="sew">Stitch</button><button data-press="hop" id="hop">Hop</button></div></div>
+</section>
+<section id="shade" hidden><div id="paper" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+<div id="warning" hidden role="status"></div>
+<script>@CODE@</script>
+<!-- Original game, artwork and sound
+@LICENSE@--></body></html>
